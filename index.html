@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormSathi - AI Government Form Assistant</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts for premium typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Particles.js for background effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        /* Global Styles with Premium Enhancements */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4f46e5, #6366f1);
+            --secondary-gradient: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            --text-dark: #1e293b;
+            --text-light: #334155;
+            --glass-bg: rgba(255, 255, 255, 0.3);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 24px 48px rgba(0, 0, 0, 0.15);
+            --transition-ease: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            --accent-color: #4f46e5;
+        }
+
+        /* Accessibility: High-contrast mode overrides */
+        .high-contrast {
+            --text-dark: #000000;
+            --text-light: #000000;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(0, 0, 0, 0.2);
+            --primary-gradient: linear-gradient(135deg, #000000, #333333);
+            --secondary-gradient: linear-gradient(135deg, #ffffff, #f0f0f0);
+            --accent-color: #000000;
+        }
+
+        /* Accessibility: Respect reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Accessibility: Custom reduced motion class for toggle */
+        .reduce-motion *,
+        .reduce-motion *::before,
+        .reduce-motion *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        /* Accessibility: Visible focus indicators */
+        button:focus-visible,
+        [tabindex]:focus-visible,
+        .tab-btn:focus-visible,
+        .upload-area:focus-visible {
+            outline: 3px solid var(--accent-color);
+            outline-offset: 2px;
+            border-radius: 8px;
+        }
+
+        /* Mobile/Tablet Optimization: Smooth scrolling and iOS momentum scrolling */
+        html {
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            color: var(--text-light);
+            line-height: 1.8;
+            overflow-x: hidden;
+            position: relative;
+            /* Mobile/Tablet: Ensure smooth scroll behavior */
+            scroll-behavior: smooth;
+        }
+
+        /* Wow Effect: Subtle background gradient animation */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(79, 70, 229, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            animation: gradientShift 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes gradientShift {
+            0% { transform: rotate(0deg) scale(1); }
+            100% { transform: rotate(360deg) scale(1.1); }
+        }
+
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -2;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-soft), 0 1px 4px rgba(0, 0, 0, 0.12);
+            padding: 3.5rem;
+            transition: var(--transition-ease);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: var(--shadow-hover), 0 6px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Wow Effect: Glowing borders for AI response */
+        .assistant-card.ai-glow {
+            box-shadow: 0 0 20px rgba(79, 70, 229, 0.5), var(--shadow-soft);
+            border-color: rgba(79, 70, 229, 0.3);
+            animation: none;
+        }
+
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 20px rgba(79, 70, 229, 0.5), var(--shadow-soft); }
+            100% { box-shadow: 0 0 40px rgba(79, 70, 229, 0.8), var(--shadow-hover); }
+        }
+
+        .btn {
+            padding: 1.25rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition-ease);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .gradient-btn {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.45);
+        }
+
+        .gradient-btn:hover {
+            transform: translateY(-4px) scale(1.08);
+            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.55);
+        }
+
+        .secondary-btn {
+            background: var(--secondary-gradient);
+            color: #374151;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        .secondary-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        }
+
+        .disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        h1 {
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        h2 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 2.5rem;
+        }
+
+        h3 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.25rem;
+        }
+
+        /* Accessibility: Accessibility controls bar - Mobile: Stack vertically */
+        .accessibility-controls {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 100;
+            display: flex;
+            gap: 0.5rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 0.5rem;
+        }
+
+        .accessibility-toggle {
+            padding: 0.5rem 1rem;
+            background: var(--secondary-gradient);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: var(--transition-ease);
+        }
+
+        .accessibility-toggle:focus-visible {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 1px;
+        }
+
+        /* Hero Section with Enhanced Spacing and Animations - Mobile: Reduced padding */
+        .hero-section {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 12rem 3rem 10rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(to top, #f0f4f8, transparent);
+        }
+
+        .hero-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-section h1 {
+            font-size: 4.5rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 1.4s 0.3s forwards;
+            text-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            font-size: 1.5rem;
+            margin-bottom: 4rem;
+            opacity: 0;
+            animation: fadeInUp 1.4s 0.5s forwards;
+            font-weight: 400;
+            max-width: 750px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .illustration-placeholder {
+            margin: 5rem 0 4rem;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            animation: fadeInUp 1.4s 0.7s forwards, rotateGlow 12s linear infinite;
+        }
+
+        .illustration-placeholder i {
+            color: rgba(255,255,255,0.95);
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.25));
+            font-size: 9rem;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .cta-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            opacity: 0;
+            animation: fadeInUp 1.4s 0.9s forwards;
+        }
+
+        /* Enhanced Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-40px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        @keyframes rotateGlow {
+            0% { filter: hue-rotate(0deg) brightness(1); }
+            50% { filter: hue-rotate(180deg) brightness(1.2); }
+            100% { filter: hue-rotate(360deg) brightness(1); }
+        }
+
+        /* Dashboard Sections with Better Spacing - Mobile: Reduced padding, stacked layout */
+        .dashboard-section {
+            padding: 10rem 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            border: 2px dashed #a5b4fc;
+            border-radius: 28px;
+            padding: 6rem;
+            text-align: center;
+            transition: var(--transition-ease);
+            cursor: pointer;
+            margin: 5rem 0;
+            background: rgba(165, 180, 252, 0.08);
+            position: relative;
+            overflow: hidden;
+            /* Accessibility: Make upload area keyboard focusable */
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .upload-area:hover::before {
+            left: 100%;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--accent-color);
+            background: rgba(79, 70, 229, 0.12);
+            transform: scale(1.04) translateY(-8px);
+            box-shadow: 0 16px 40px rgba(79, 70, 229, 0.25);
+        }
+
+        .upload-area i {
+            color: var(--accent-color);
+            margin-bottom: 2rem;
+            animation: pulse 2.5s infinite;
+            font-size: 4.5rem;
+        }
+
+        .file-preview {
+            margin: 3rem 0;
+            text-align: center;
+            font-style: italic;
+            color: #64748b;
+            padding: 2rem;
+            background: rgba(255,255,255,0.55);
+            border-radius: 20px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: rgba(229, 231, 235, 0.55);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 3.5rem 0;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.12);
+            position: relative;
+        }
+
+        /* Wow Effect: Success ripple on analysis complete */
+        .success-ripple {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.6) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            animation: rippleExpand 1.5s ease-out forwards;
+            z-index: 5;
+        }
+
+        @keyframes rippleExpand {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 300px; height: 300px; opacity: 0; }
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-gradient);
+            width: 0;
+            transition: width 3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 0 12px rgba(79, 70, 229, 0.55);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            animation: none;
+        }
+
+        /* Results Dashboard */
+        .tab-container {
+            display: flex;
+            overflow-x: auto;
+            margin-bottom: 3.5rem;
+            gap: 1.25rem;
+            padding-bottom: 1.25rem;
+        }
+
+        /* Accessibility: Tablist roles and keyboard navigation */
+        .tab-list {
+            display: flex;
+            overflow-x: auto;
+            margin-bottom: 3.5rem;
+            gap: 1.25rem;
+            padding-bottom: 1.25rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 180px;
+            padding: 1.5rem 2rem;
+            background: rgba(255,255,255,0.25);
+            border: none;
+            border-radius: 20px 20px 0 0;
+            cursor: pointer;
+            transition: var(--transition-ease);
+            font-weight: 500;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 4px;
+            background: var(--accent-color);
+            transition: all 0.4s ease;
+            transform: translateX(-50%);
+        }
+
+        .tab-btn[aria-selected="true"]::after {
+            width: 85%;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            background: rgba(79, 70, 229, 0.25);
+            color: var(--accent-color);
+            transform: translateY(-6px);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-4px);
+        }
+
+        .tab-content {
+            animation: fadeIn 1s ease;
+        }
+
+        .tab-pane ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tab-pane li {
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            background: rgba(255,255,255,0.35);
+            border-radius: 20px;
+            transition: var(--transition-ease);
+            animation: slideIn 0.7s ease forwards;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .tab-pane li:hover {
+            background: rgba(255,255,255,0.45);
+            transform: translateX(12px) scale(1.03);
+        }
+
+        .tab-pane pre {
+            background: rgba(248, 250, 252, 0.85);
+            padding: 2.5rem;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+            font-style: italic;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            border: 1px dashed #a5b4fc;
+            margin: 2rem 0;
+        }
+
+        /* Assistant Panel */
+        .chat-container {
+            height: 550px;
+            overflow-y: auto;
+            padding: 3rem;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.45);
+            margin-bottom: 3.5rem;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.08);
+        }
+
+        /* Wow Effect: Typing indicator */
+        .typing-indicator {
+            display: none;
+            padding: 1.75rem 2.25rem;
+            border-radius: 28px;
+            margin-bottom: 2.5rem;
+            max-width: 85%;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            margin-right: auto;
+            position: relative;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+
+        .typing-indicator.visible {
+            display: block;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dots span {
+            width: 0.5rem;
+            height: 0.5rem;
+            background: var(--accent-color);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .chat-bubble {
+            padding: 1.75rem 2.25rem;
+            border-radius: 28px;
+            margin-bottom: 2.5rem;
+            max-width: 85%;
+            animation: fadeInUp 0.6s ease, scaleIn 0.6s ease;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+            position: relative;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .chat-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 25px;
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 12px solid #e0e7ff;
+        }
+
+        .ai-bubble {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            margin-right: auto;
+        }
+
+        .ai-bubble::before {
+            border-top-color: #e0e7ff;
+            left: 25px;
+        }
+
+        .user-bubble {
+            background: linear-gradient(135deg, #c7d2fe, #a5b4fc);
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .user-bubble::before {
+            left: auto;
+            right: 25px;
+            border-top-color: #c7d2fe;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 1.75rem;
+            margin-top: 2.5rem;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 1.5rem 2.5rem;
+            border: 1px solid rgba(209, 213, 219, 0.55);
+            border-radius: 50px;
+            background: rgba(255,255,255,0.65);
+            transition: var(--transition-ease);
+            font-size: 1.1rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        #user-input:focus {
+            border-color: var(--accent-color);
+            outline: none;
+            box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.2), 0 6px 16px rgba(0,0,0,0.12);
+            transform: scale(1.03);
+        }
+
+        /* Smart Tools with Grid Spacing and Animations - Mobile: Stacked (already 1fr) */
+        .tools-section {
+            padding: 10rem 4rem;
+            text-align: center;
+        }
+
+        .tools-section h2 {
+            margin-bottom: 6rem;
+            font-size: 4rem;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Trust Section */
+        .trust-section {
+            padding: 10rem 4rem;
+            text-align: center;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        }
+
+        .trust-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .trust-content i {
+            color: var(--accent-color);
+            margin-bottom: 3rem;
+            font-size: 5rem;
+            animation: float 4s ease-in-out infinite, rotateGlow 25s linear infinite;
+        }
+
+        .trust-content p {
+            font-size: 1.4rem;
+            margin-bottom: 4rem;
+            color: #475569;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 1.25rem 3rem;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #3730a3;
+            transition: var(--transition-ease);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.15);
+        }
+
+        .badge:hover {
+            transform: scale(1.2) translateY(-8px);
+            box-shadow: 0 12px 32px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 5rem 4rem;
+            background: var(--primary-gradient);
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 500;
+            box-shadow: 0 -6px 24px rgba(99, 102, 241, 0.25);
+        }
+
+        /* UX Enhancements: Tooltips and Info Icons */
+        .info-icon {
+            position: relative;
+            cursor: help;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin-left: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            /* Accessibility: Hide decorative icons from screen readers */
+        }
+
+        .info-icon:hover {
+            color: white;
+        }
+
+        .info-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition-ease);
+            z-index: 10;
+            box-shadow: var(--shadow-soft);
+            pointer-events: none;
+            max-width: 250px;
+            white-space: normal;
+            text-align: center;
+        }
+
+        .info-icon:hover .info-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .info-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: var(--glass-bg);
+        }
+
+        /* File Hints */
+        .file-hints {
+            font-size: 0.95rem;
+            color: #a5b4fc;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        /* Onboarding Tooltip */
+        .onboarding-tooltip {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            max-width: 420px;
+            z-index: 1000;
+            box-shadow: var(--shadow-hover);
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition-ease);
+            animation: fadeInUp 0.6s forwards;
+            /* Accessibility: Dialog role for screen readers */
+        }
+
+        .onboarding-tooltip.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .onboarding-tooltip p {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            color: var(--text-light);
+        }
+
+        .close-tooltip {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            cursor: pointer;
+            color: var(--text-light);
+            font-size: 1.25rem;
+            transition: var(--transition-ease);
+            padding: 0.25rem;
+            border-radius: 50%;
+            /* Accessibility: ARIA label for close button */
+        }
+
+        .close-tooltip:hover {
+            background: rgba(0, 0, 0, 0.1);
+            transform: scale(1.1);
+        }
+
+        /* Responsive Enhancements - Mobile (< 600px): Better spacing, stacked cards, sticky buttons */
+        @media (max-width: 599px) {
+            .dashboard-section, .tools-section, .trust-section {
+                padding: 4rem 1.5rem; /* Reduced spacing for small screens */
+            }
+
+            .glass-card {
+                padding: 2rem; /* Reduced card padding */
+                border-radius: 20px; /* Slightly smaller radius */
+            }
+
+            .hero-section {
+                padding: 8rem 1.5rem 6rem; /* Reduced hero padding */
+            }
+
+            .hero-section h1 {
+                font-size: 3rem; /* Smaller h1 on mobile */
+            }
+
+            .tagline {
+                font-size: 1.2rem;
+                margin-bottom: 2.5rem;
+            }
+
+            .illustration-placeholder i {
+                font-size: 6rem; /* Smaller icon */
+            }
+
+            .cta-buttons {
+                gap: 1.5rem;
+            }
+
+            .btn {
+                padding: 1rem 2rem; /* Smaller button padding */
+                font-size: 1rem;
+            }
+
+            .upload-area {
+                padding: 3rem 2rem; /* Reduced upload area padding */
+                margin: 3rem 0;
+            }
+
+            .upload-area i {
+                font-size: 3rem; /* Smaller icon */
+            }
+
+            .tools-section h2 {
+                font-size: 2.5rem; /* Smaller heading */
+                margin-bottom: 3rem;
+            }
+
+            .tools-grid {
+                gap: 2rem; /* Reduced gap for stacked cards */
+            }
+
+            .tool-card {
+                padding: 2.5rem 2rem; /* Reduced tool card padding */
+            }
+
+            .tab-container, .tab-list {
+                flex-direction: column; /* Stack tabs vertically on mobile */
+                gap: 0.5rem;
+            }
+
+            .tab-btn {
+                min-width: auto;
+                padding: 1rem;
+                justify-content: flex-start; /* Left-align text for better mobile reading */
+            }
+
+            /* Sticky action buttons on mobile */
+            #analyze-btn {
+                position: sticky;
+                bottom: 1rem;
+                left: 50%;
+                transform: translateX(-50%);
+                width: calc(100% - 2rem);
+                margin: 2rem 0;
+                z-index: 10;
+            }
+
+            #send-btn {
+                position: sticky;
+                bottom: 1rem;
+                left: 50%;
+                transform: translateX(-50%);
+                width: calc(100% - 2rem);
+                z-index: 10;
+            }
+
+            .input-container {
+                flex-direction: column; /* Stack input and button on mobile */
+                gap: 1rem;
+            }
+
+            #user-input {
+                width: 100%;
+                padding: 1rem;
+            }
+
+            .chat-container {
+                height: 400px; /* Reduced height for mobile */
+                padding: 1.5rem;
+            }
+
+            .accessibility-controls {
+                flex-direction: column; /* Stack accessibility toggles */
+                top: auto;
+                bottom: 1rem;
+                right: 1rem;
+                left: 1rem;
+                width: calc(100% - 2rem);
+                justify-content: center;
+                gap: 0.75rem;
+            }
+
+            .accessibility-toggle {
+                width: 100%;
+            }
+
+            footer {
+                padding: 3rem 1.5rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Tablet (600px - 1023px): Intermediate spacing, ensure stacking where needed */
+        @media (min-width: 600px) and (max-width: 1023px) {
+            .dashboard-section, .tools-section, .trust-section {
+                padding-left: 3rem;
+                padding-right: 3rem;
+                padding-top: 6rem;
+                padding-bottom: 6rem; /* Balanced spacing */
+            }
+
+            .glass-card {
+                padding: 3rem;
+            }
+
+            .hero-section {
+                padding: 10rem 3rem 8rem;
+            }
+
+            .hero-section h1 {
+                font-size: 4rem;
+            }
+
+            .tagline {
+                font-size: 1.4rem;
+            }
+
+            .cta-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+
+            .tools-grid {
+                grid-template-columns: repeat(2, 1fr); /* 2-column on tablet for semi-stacked */
+                gap: 2.5rem;
+            }
+
+            .tab-container, .tab-list {
+                gap: 1rem;
+            }
+
+            .tab-btn {
+                min-width: 150px;
+                padding: 1.25rem 1.5rem;
+            }
+
+            /* Sticky buttons on tablet if screen is narrow */
+            #analyze-btn, #send-btn {
+                position: sticky;
+                bottom: 1rem;
+                left: 50%;
+                transform: translateX(-50%);
+                width: calc(100% - 3rem);
+                margin: 1.5rem 0;
+                z-index: 10;
+            }
+        }
+
+        /* Larger screens (1024px+): Original spacing */
+        @media (min-width: 1024px) {
+            .dashboard-section, .tools-section, .trust-section {
+                padding-left: 5rem;
+                padding-right: 5rem;
+            }
+
+            .tools-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 3rem;
+            }
+        }
+
+        /* Section Transitions */
+        .dashboard-section, .tools-section {
+            opacity: 0;
+            transform: translateY(70px);
+        }
+
+        .dashboard-section:not(.hidden), .tools-section:not(.hidden) {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Accessibility: Controls for high-contrast and reduced motion toggles -->
+    <div class="accessibility-controls" role="group" aria-label="Accessibility settings">
+        <button id="high-contrast-toggle" class="accessibility-toggle" aria-pressed="false" aria-label="Toggle high contrast mode">
+            High Contrast
+        </button>
+        <button id="reduced-motion-toggle" class="accessibility-toggle" aria-pressed="false" aria-label="Toggle reduced motion mode">
+            Reduced Motion
+        </button>
+    </div>
+
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+
+    <!-- Onboarding Tooltip -->
+    <div id="onboarding-tooltip" class="onboarding-tooltip hidden">
+        <i class="fas fa-times close-tooltip"
+   aria-label="Close onboarding tooltip"
+   role="button"
+   tabindex="0"></i>
+        <!-- Accessibility: Title for screen readers -->
+        <h3 id="onboarding-title" class="hidden">Welcome to FormSathi</h3>
+        <p>Welcome to FormSathi! 🎉<br>Your form is being analyzed. Next, explore the tabs for explanations, chat with the assistant for guidance, and use smart tools to complete it effortlessly.</p>
+        <button class="btn gradient-btn" onclick="this.parentElement.classList.add('hidden')" aria-label="Acknowledge onboarding">Got It!</button>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero-section">
+        <div class="hero-content">
+            <h1>FormSathi</h1>
+            <p class="tagline">Your AI Assistant for Government Forms – Simple, Smart, Secure</p>
+            <div class="illustration-placeholder">
+                <i class="fas fa-file-alt fa-5x" aria-hidden="true"></i> <!-- Accessibility: Decorative icon -->
+            </div>
+            <div class="cta-buttons">
+                <button id="upload-btn" class="btn gradient-btn" aria-label="Upload your government form">
+                    <i class="fas fa-upload" aria-hidden="true"></i> Upload Form
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">Upload your government form as a PDF or image (JPG, PNG supported) to get started.</span>
+                    </i>
+                </button>
+                <button id="demo-btn" class="btn secondary-btn" aria-label="Try a demo analysis">
+                    <i class="fas fa-play" aria-hidden="true"></i> Try Demo
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">Experience a sample analysis without uploading – perfect for first-time users.</span>
+                    </i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Dashboard -->
+    <section id="upload-dashboard" class="dashboard-section hidden">
+        <div class="upload-card glass-card">
+            <h2>Upload Your Form</h2>
+            <div id="drop-zone" class="upload-area" role="button" tabindex="0" aria-label="Drag and drop or click to upload PDF or image file">
+                <i class="fas fa-cloud-upload-alt fa-3x" aria-hidden="true"></i>
+                <p>Drag & drop or click to select PDF/Image</p>
+                <p class="file-hints">Supported: PDF, JPG, PNG (Max 8MB)</p>
+                <label for="file-input" class="hidden">Upload Form File</label>
+                <input type="file" id="file-input" accept="image/*,application/pdf" hidden aria-describedby="file-hints">
+            </div>
+            <div id="file-preview" class="file-preview hidden" role="status" aria-live="polite"></div>
+            <button id="analyze-btn" class="btn gradient-btn disabled" disabled aria-label="Analyze the uploaded form with AI">
+                Analyze Form
+                <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                    <span class="info-tooltip">AI will scan your form, explain fields, detect missing info, and guide you step-by-step.</span>
+                </i>
+            </button>
+            <div id="progress-bar" class="progress-bar hidden" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Form analysis progress">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Results Dashboard -->
+    <section id="results-dashboard" class="dashboard-section hidden">
+        <div class="results-card glass-card">
+            <h2>AI Analysis Results</h2>
+            <p id="form-type" style="font-weight:600;color:#4f46e5;margin-bottom:20px;" role="status" aria-live="polite"></p>
+            <p id="confidence-score"
+style="font-weight:500;color:#10b981;margin-bottom:15px;"></p>
+            <!-- Accessibility: ARIA tablist for keyboard navigation -->
+            <div class="tab-list" role="tablist" aria-label="Form analysis tabs">
+                <button class="tab-btn active" data-tab="explanations" role="tab" id="tab-explanations" aria-selected="true" aria-controls="explanations" tabindex="0">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i> Field Explanations
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">Detailed descriptions of each form field to help you understand what to enter.</span>
+                    </i>
+                </button>
+                <button class="tab-btn" data-tab="missing" role="tab" id="tab-missing" aria-selected="false" aria-controls="missing" tabindex="-1">
+                    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Missing Info
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">Highlights any required fields or documents that seem incomplete.</span>
+                    </i>
+                </button>
+                <button class="tab-btn" data-tab="sample" role="tab" id="tab-sample" aria-selected="false" aria-controls="sample" tabindex="-1">
+                    <i class="fas fa-edit" aria-hidden="true"></i> Filled Sample
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">A preview of how your form might look when filled with sample data.</span>
+                    </i>
+                </button>
+                <button class="tab-btn" data-tab="translate" role="tab" id="tab-translate" aria-selected="false" aria-controls="translate" tabindex="-1">
+                    <i class="fas fa-language" aria-hidden="true"></i> Translate
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">Switch form explanations to Hindi or other languages for better accessibility.</span>
+                    </i>
+                </button>
+            </div>
+            <div id="tab-content" class="tab-content">
+                <!-- Content will be dynamically populated with tabpanel roles -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Step-by-Step Assistant Panel -->
+    <section id="assistant-panel" class="dashboard-section hidden">
+        <div class="assistant-card glass-card">
+            <h2>Step-by-Step Assistant</h2>
+            <div id="chat-container" class="chat-container" role="log" aria-live="polite" aria-label="Conversation with AI assistant">
+                <!-- Typing indicator placeholder -->
+                <div id="typing-indicator" class="typing-indicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <p style="margin-top: 0.5rem; font-style: italic; color: #64748b;">AI is typing...</p>
+                </div>
+            </div>
+            <div class="input-container">
+                <label for="user-input" class="hidden">Your response to assistant</label>
+                <input type="text" id="user-input" placeholder="Type your response..." aria-label="Type your response to the assistant">
+                <button id="send-btn" class="btn gradient-btn" aria-label="Send your response to the assistant">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">Reply to the assistant's questions to fill fields one by one – it's like having a personal guide!</span>
+                    </i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Smart Tools Section -->
+    <section id="smart-tools" class="tools-section hidden">
+        <h2>Smart Tools</h2>
+        <div class="tools-grid">
+            <div class="tool-card glass-card">
+                <i class="fas fa-magic fa-2x" aria-hidden="true"></i>
+                <h3>Auto Fill</h3>
+                <p>Let AI fill the form for you</p>
+                <button class="btn secondary-btn" aria-label="Use Auto Fill tool">
+                    Use Now
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">AI auto-populates fields based on your chat responses and common patterns.</span>
+                    </i>
+                </button>
+            </div>
+            <div class="tool-card glass-card">
+                <i class="fas fa-envelope fa-2x" aria-hidden="true"></i>
+                <h3>Letter Generator</h3>
+                <p>Generate correction letters</p>
+                <button class="btn secondary-btn" aria-label="Generate letter with Letter Generator tool">
+                    Generate
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">Create professional letters for form corrections or appeals.</span>
+                    </i>
+                </button>
+            </div>
+            <div class="tool-card glass-card">
+                <i class="fas fa-check-square fa-2x" aria-hidden="true"></i>
+                <h3>Document Checklist</h3>
+                <p>Get required docs list</p>
+                <button class="btn secondary-btn" aria-label="View Document Checklist">
+                    View Checklist
+                    <i class="fas fa-info-circle info-icon" aria-hidden="true">
+                        <span class="info-tooltip">Personalized list of supporting documents needed for your form type.</span>
+                    </i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Section -->
+    <section id="trust-section" class="trust-section">
+        <div class="trust-content glass-card">
+            <i class="fas fa-shield-alt fa-3x" aria-hidden="true"></i>
+            <p>No data stored – Your privacy is our priority</p>
+            <div class="badges">
+                <span class="badge">Secure</span>
+                <span class="badge">Private</span>
+                <span class="badge">Compliant</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Hackathon Project | Built by Nikhil Aghi</p>
+    </footer>
+
+    <script>
+        function safeShow(id){
+    const el = document.getElementById(id);
+    if(el) el.classList.remove("hidden");
+}
+
+function safeHide(id){
+    const el = document.getElementById(id);
+    if(el) el.classList.add("hidden");
+}
+        // Particles.js initialization for premium background
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 40, density: { enable: true, value_area: 1200 } },
+                color: { value: '#6366f1' },
+                shape: { type: 'circle' },
+                opacity: { value: 0.45, random: true },
+                size: { value: 5, random: true },
+                line_linked: { enable: false },
+                move: { enable: true, speed: 1.5, direction: 'none', random: true, straight: false, out_mode: 'out' }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: { onhover: { enable: false, mode: 'repulse' }, onclick: { enable: false, mode: 'push' }, resize: true },
+                modes: { repulse: { distance: 140, duration: 0.5 }, push: { particles_nb: 6 } }
+            },
+            retina_detect: true
+        });
+
+        // Global variables
+        let selectedFile = null;
+        // Dynamic backend URL
+const API_BASE = "https://nikhilaghi-formsathi-backend.hf.space";
+        let aiResult = null;
+        let fields = []; // Parsed fields
+        let currentFieldIndex = 0;
+        let userAnswers = {};
+
+       function showSection(sectionId) {
+    document.querySelectorAll('.dashboard-section')
+        .forEach(sec => sec.classList.add('hidden'));
+
+    const target = document.getElementById(sectionId);
+
+    if (!target) return;
+
+    target.classList.remove('hidden');
+    target.scrollIntoView({ behavior: 'smooth' });
+}
+
+        function animateProgress() {
+    const fill = document.querySelector('.progress-fill');
+    if (!fill) return;
+
+    fill.style.width = '0';
+    setTimeout(() => {
+        fill.style.width = '100%';
+    }, 150);
+}
+
+function parseFields(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(txt => {
+        const idx = txt.indexOf(':');
+
+        if (idx === -1) {
+            return { name: txt.trim(), desc: "" };
+        }
+
+        return {
+            name: txt.slice(0, idx).trim(),
+            desc: txt.slice(idx + 1).trim()
+        };
+    });
+}
+
+
+        // Add chat bubble
+        function addBubble(text, type) {
+            const bubble = document.createElement('div');
+            bubble.classList.add('chat-bubble', type === 'ai' ? 'ai-bubble' : 'user-bubble');
+            bubble.textContent = text;
+            // Accessibility: Announce new bubbles to screen readers
+            bubble.setAttribute('aria-live', 'polite');
+            document.getElementById('chat-container').appendChild(bubble);
+            document.getElementById('chat-container')
+.scrollTo({
+    top: document.getElementById('chat-container').scrollHeight,
+    behavior: "smooth"
+});
+            bubble.style.animationDelay = '0.15s';
+
+            // Wow Effect: Glow on AI response
+            if (type === 'ai') {
+                const assistantCard = document.querySelector('.assistant-card');
+if (assistantCard) {
+    assistantCard.classList.add('ai-glow');
+    setTimeout(() => {
+        assistantCard.classList.remove('ai-glow');
+    }, 2000);}
+            }
+        }
+
+      function showTyping() {
+    const typing = document.getElementById('typing-indicator');
+    if (typing) typing.classList.add('visible');
+}
+
+function hideTyping() {
+    const typing = document.getElementById('typing-indicator');
+    if (typing) typing.classList.remove('visible');
+}
+
+
+        // Start assistant
+        function startAssistant() {
+            if (!aiResult?.field_explanations?.length) return;
+fields = parseFields(aiResult.field_explanations);
+            currentFieldIndex = 0;
+            userAnswers = {};
+            document.getElementById('chat-container').innerHTML = '';
+document.getElementById('send-btn').disabled = false;
+            askNextQuestion();
+        }
+
+        function askNextQuestion() {
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                if (currentFieldIndex < fields.length) {
+                    const field = fields[currentFieldIndex];
+                    addBubble(
+    `Provide ${field.name}${field.desc ? ": " + field.desc : ""}`,
+    'ai'
+);
+                } else {
+    addBubble('All done! Generating filled sample...', 'ai');
+showTyping();
+    document.getElementById('send-btn').disabled = true;
+    generateFilledSample();   // ⭐ NEW
+}
+            }, 1500); // Delay for typing effect
+        }
+
+        // Populate tabs with empty states and ARIA roles
+        function populateTabs() {
+            const content = document.getElementById('tab-content');
+if (!content || !aiResult) return;
+const explanations = aiResult.field_explanations || [];
+const missing = aiResult.missing_fields || [];
+const explanationsHtml = explanations.length > 0
+    ? `<ul>${explanations.map((exp, index) =>
+        `<li style="animation-delay:${index * 0.15}s;">${exp}</li>`
+      ).join('')}</ul>`
+    : `<div class="empty-state">
+        <i class="fas fa-info-circle" style="font-size:3rem;color:#a5b4fc;margin-bottom:1rem;"></i>
+        <p>All fields explained – no additional details needed!</p>
+      </div>`;
+
+            const missingHtml = missing.length > 0
+    ? `<ul>${missing.map((miss, index) =>
+        `<li style="animation-delay:${index * 0.15}s;">${miss}</li>`
+      ).join('')}</ul>`
+    : `<div class="empty-state">
+        <i class="fas fa-check-circle" style="font-size:3rem;color:#10b981;margin-bottom:1rem;"></i>
+        <p>Great! No missing information detected.</p>
+      </div>`;
+
+            const sampleHtml = aiResult.sample_filled
+    ? `<pre>${aiResult.sample_filled}</pre>`
+                : `<div class="empty-state"><i class="fas fa-edit" style="font-size: 3rem; color: #a5b4fc; margin-bottom: 1rem;" aria-hidden="true"></i><p>No sample available yet. Chat with the assistant to generate one!</p></div>`;
+
+            content.innerHTML = `
+                <div class="tab-pane active" id="explanations" role="tabpanel" aria-labelledby="tab-explanations">
+                    ${explanationsHtml}
+                </div>
+                <div class="tab-pane hidden" id="missing" role="tabpanel" aria-labelledby="tab-missing">
+                    ${missingHtml}
+                </div>
+                <div class="tab-pane hidden" id="sample" role="tabpanel" aria-labelledby="tab-sample">
+                    ${sampleHtml}
+                </div>
+                <div class="tab-pane hidden" id="translate" role="tabpanel" aria-labelledby="tab-translate">
+    <button class="btn gradient-btn" onclick="translateFields()">
+        Translate to Hindi
+    </button>
+    <div id="translation-output" style="margin-top:20px;"></div>
+</div> `;
+        }
+
+        // Show onboarding tooltip
+        function showOnboarding() {
+            const tooltip = document.getElementById('onboarding-tooltip');
+            tooltip.classList.remove('hidden');
+            tooltip.classList.add('visible');
+            setTimeout(() => {
+                tooltip.classList.remove('visible');
+                tooltip.classList.add('hidden');
+            }, 8000); // Auto-hide after 8s
+        }
+
+        // Analyze form
+// Analyze form
+async function analyzeForm() {
+     console.log("CLICK DETECTED");
+    console.log(selectedFile);
+
+    if (!selectedFile) {
+        alert("No file selected");
+        return;
+    }
+
+    const btn = document.getElementById('analyze-btn');
+
+if (btn.disabled) return;
+
+btn.disabled = true;
+btn.innerText = "Analyzing with AI...";
+
+    safeShow('progress-bar');
+    animateProgress();
+
+    const formDataToSend = new FormData();
+    formDataToSend.append('file', selectedFile, selectedFile.name);
+
+    addBubble("Analyzing form with AI...", "ai");
+
+    try {
+        const controller = new AbortController();
+
+const timeout = setTimeout(() => {
+    controller.abort();
+}, 60000); // 60s safety timeout
+
+const response = await fetch(`${API_BASE}/analyze-form?mode=explain`, {
+    method: "POST",
+    body: formDataToSend,
+    signal: controller.signal
+});
+
+clearTimeout(timeout);
+
+        if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.detail || "Server error");
+        }
+let parsed;
+
+try {
+    parsed = await response.json();
+} catch {
+    throw new Error("Invalid JSON from backend");
+}
+
+console.log("BACKEND RESPONSE:", parsed);
+
+// ⭐ BUILD aiResult PROPERLY
+aiResult = {
+    form_type: parsed.form_type || "Detected Form",
+
+    field_explanations: parsed.fields
+        ? parsed.fields.map(f =>
+            `${f.name}: ${f.meaning} — ${f.how_to_fill}`
+        )
+        : [],
+
+    missing_fields: parsed.fields
+    ? parsed.fields
+        .filter(f => !f.how_to_fill || f.how_to_fill.length < 5)
+        .map(f => `Check field: ${f.name}`)
+    : [],
+
+    sample_filled: parsed.fields
+    ? JSON.stringify(parsed.fields, null, 2)
+    : ""
+};
+
+
+// ⭐ Update UI
+document.getElementById('form-type').textContent = aiResult.form_type;
+document.getElementById('confidence-score').textContent =
+    parsed.confidence
+        ? "AI Confidence: " + parsed.confidence + "%"
+        : "AI Confidence: Estimating...";
+
+
+if(parsed.summary){
+    addBubble(parsed.summary, "ai");
+}
+
+
+
+// ⭐ Success animation
+const progressBar = document.getElementById("progress-bar");
+if (progressBar) {
+    const ripple = document.createElement("div");
+    ripple.className = "success-ripple";
+    progressBar.appendChild(ripple);
+
+    setTimeout(() => {
+        progressBar.classList.add('hidden');
+    }, 800);
+}
+
+
+// ⭐ Show dashboards
+showSection('results-dashboard');
+showOnboarding();
+safeShow('assistant-panel');
+safeShow('smart-tools');
+
+populateTabs();
+
+if (aiResult.field_explanations.length > 0) {
+    startAssistant();
+}
+
+    } 
+    catch (err) {
+
+    console.error(err);
+
+    if (err.name === "AbortError") {
+        addBubble("⏱ Upload timed out — server cold starting. Try again.", "ai");
+    } else {
+        addBubble("⚠️ Upload failed — possible causes:", "ai");
+addBubble("• Backend sleeping (HF cold start)", "ai");
+addBubble("• File too large", "ai");
+addBubble("• Network timeout", "ai");
+addBubble(err.message || "Unknown error", "ai");
+    }
+}
+
+document.body.style.pointerEvents = "";
+
+    btn.innerText = "Analyze Form";
+    btn.disabled = false;
+}
+
+
+        function toggleLanguage() {
+            alert('Language toggle: Switching to Hindi/English');
+        }
+
+        // Accessibility: Toggle high-contrast mode
+        function toggleHighContrast() {
+            document.body.classList.toggle('high-contrast');
+            const btn = document.getElementById('high-contrast-toggle');
+            const isPressed = document.body.classList.contains('high-contrast');
+            btn.setAttribute('aria-pressed', isPressed);
+            localStorage.setItem('highContrast', isPressed);
+        }
+
+        // Accessibility: Toggle reduced motion mode
+        function toggleReducedMotion() {
+            document.body.classList.toggle('reduce-motion');
+            const btn = document.getElementById('reduced-motion-toggle');
+            const isPressed = document.body.classList.contains('reduce-motion');
+            btn.setAttribute('aria-pressed', isPressed);
+            localStorage.setItem('reducedMotion', isPressed);
+        }
+
+        // Accessibility: Handle keyboard navigation for tabs (arrow keys)
+        function handleTabKeyboard(e) {
+            const tabList = document.querySelector('.tab-list');
+            const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+            const currentIndex = tabs.indexOf(document.activeElement);
+            let nextIndex;
+
+            switch (e.key) {
+                case 'ArrowRight':
+                    nextIndex = (currentIndex + 1) % tabs.length;
+                    break;
+                case 'ArrowLeft':
+                    nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+                    break;
+                case 'Home':
+                    nextIndex = 0;
+                    break;
+                case 'End':
+                    nextIndex = tabs.length - 1;
+                    break;
+                default:
+                    return;
+            }
+
+            e.preventDefault();
+            tabs[nextIndex].focus();
+            tabs[nextIndex].click(); // Activate the tab
+        }
+
+        // Event listeners
+        // ⭐ Generate filled sample from answers
+async function generateFilledSample() {
+
+    if (window.sampleBusy) return;
+    window.sampleBusy = true;
+
+    try {
+
+if(Object.keys(userAnswers).length === 0){
+    addBubble("Please answer some fields first 🙂","ai");
+    window.sampleBusy = false;
+    hideTyping();
+    return;
+}
+
+        const res = await fetch(`${API_BASE}/generate-sample`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(userAnswers)
+        });
+
+        const data = await res.json();
+
+        aiResult.sample_filled = data.sample;
+
+        populateTabs();
+
+        addBubble("Your filled sample is ready in the tab ✅", "ai");
+        window.sampleBusy = false;
+hideTyping();
+
+    } catch (e) {
+        console.error(e);
+        addBubble("Failed to generate sample ❌", "ai");
+        window.sampleBusy = false;
+        hideTyping();
+    }
+}
+
+async function translateFields() {
+
+    try {
+
+        const res = await fetch(`${API_BASE}/translate`, {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({
+                text: aiResult.field_explanations
+            })
+        });
+
+const data = await res.json();
+
+if(!data.translated){
+    addBubble("⚠️ Translation failed","ai")
+    return;
+}
+
+document.getElementById("translation-output").innerHTML =
+    "<ul>" +
+    data.translated.map(t => `<li>${t}</li>`).join("") +
+    "</ul>";
+
+
+    } catch (e) {
+        console.error(e);
+        addBubble("⚠️ Translation failed","ai");
+    }
+}
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Accessibility: Load saved accessibility preferences
+            if (localStorage.getItem('highContrast') === 'true') {
+                document.body.classList.add('high-contrast');
+                document.getElementById('high-contrast-toggle').setAttribute('aria-pressed', 'true');
+            }
+            if (localStorage.getItem('reducedMotion') === 'true') {
+                document.body.classList.add('reduce-motion');
+                document.getElementById('reduced-motion-toggle').setAttribute('aria-pressed', 'true');
+            }
+            
+// Extra-credit: Stop particles animation when reduced motion is enabled
+if (document.body.classList.contains('reduce-motion')) {
+    if (window.pJSDom && window.pJSDom.length > 0) {
+        window.pJSDom[0].pJS.fn.vendors.destroypJS();
+        window.pJSDom = [];
+    }
+}
+
+            // Accessibility: Event listeners for toggles
+            document.getElementById('high-contrast-toggle').addEventListener('click', toggleHighContrast);
+            document.getElementById('reduced-motion-toggle').addEventListener('click', toggleReducedMotion);
+
+            // Accessibility: Close onboarding on click (for keyboard too)
+            const closeTooltip = document.querySelector('.close-tooltip');
+            if (closeTooltip) {
+                closeTooltip.addEventListener('click', (e) => {
+                    e.target.closest('.onboarding-tooltip').classList.add('hidden');
+                });
+                closeTooltip.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        closeTooltip.click();
+                    }
+                });
+            }
+
+            // CTA buttons
+document.getElementById('upload-btn').addEventListener('click', () => {
+    showSection('upload-dashboard');
+});
+
+document.getElementById('demo-btn').addEventListener('click', async () => {
+
+    try {
+        const res = await fetch("./sample.pdf");
+        const blob = await res.blob();
+
+        selectedFile = new File([blob], "sample.pdf", {
+            type: "application/pdf"
+        });
+
+        const preview = document.getElementById('file-preview');
+        preview.textContent = `Selected: sample.pdf`;
+        preview.classList.remove('hidden');
+
+        const analyzeBtn = document.getElementById('analyze-btn');
+        analyzeBtn.classList.remove('disabled');
+        analyzeBtn.disabled = false;
+
+        showSection('upload-dashboard');
+
+    } catch (e) {
+        console.error(e);
+        addBubble("Demo file missing — place sample.pdf beside form.html", "ai");
+    }
+});
+
+            // Accessibility: Keyboard activation for upload area
+            const dropZone = document.getElementById('drop-zone');
+            dropZone.addEventListener('click', () => document.getElementById('file-input').click());
+            dropZone.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    document.getElementById('file-input').click();
+                }
+            });
+            document.getElementById('file-input').addEventListener('change', e => {
+                selectedFile = null;
+                selectedFile = e.target.files[0];
+
+const allowed = ["image/jpeg","image/png","application/pdf"];
+
+if(selectedFile && !allowed.includes(selectedFile.type)){
+    alert("Only JPG, PNG, PDF allowed");
+    selectedFile = null;
+    return;
+}
+
+
+
+if(selectedFile && selectedFile.size > 8 * 1024 * 1024){
+    alert("File exceeds 8MB limit");
+    selectedFile = null;
+    return;
+}
+                if (selectedFile) {
+                    const preview = document.getElementById('file-preview');
+                    preview.innerHTML = `
+✅ File ready for upload<br>
+<b>${selectedFile.name}</b>
+`;
+                    preview.classList.remove('hidden');
+                    const analyzeBtn = document.getElementById('analyze-btn');
+                    analyzeBtn.classList.remove('disabled');
+                    analyzeBtn.disabled = false;
+                }
+            });
+            dropZone.addEventListener('dragover', e => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+          dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+
+    selectedFile = e.dataTransfer.files[0];  // ⭐ FIXED
+
+    const allowed = ["image/jpeg","image/png","application/pdf"];
+
+    if(selectedFile && !allowed.includes(selectedFile.type)){
+        alert("Only JPG, PNG, PDF allowed");
+        selectedFile = null;
+        return;
+    }
+
+    if(selectedFile && selectedFile.size > 8 * 1024 * 1024){
+        alert("File exceeds 8MB limit");
+        selectedFile = null;
+        return;
+    }
+
+    if (selectedFile) {
+        const preview = document.getElementById('file-preview');
+        preview.innerHTML = `
+        ✅ File ready for upload<br>
+        <b>${selectedFile.name}</b>
+        `;
+        preview.classList.remove('hidden');
+
+        const analyzeBtn = document.getElementById('analyze-btn');
+        analyzeBtn.classList.remove('disabled');
+        analyzeBtn.disabled = false;
+    }
+});
+
+            document.getElementById('analyze-btn').addEventListener('click', analyzeForm);
+
+            // Accessibility: Dynamic tabs with keyboard support
+            const tabList = document.querySelector('.tab-list');
+            if (tabList) {
+                tabList.addEventListener('keydown', handleTabKeyboard);
+            }
+            document.addEventListener('click', e => {
+                const btn = e.target.closest('.tab-btn');
+                if (!btn) return;
+
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                    b.setAttribute('tabindex', '-1');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected', 'true');
+                btn.setAttribute('tabindex', '0');
+
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+                const targetTab = document.getElementById(btn.dataset.tab);
+                if (targetTab) {
+                    targetTab.classList.remove('hidden');
+                    targetTab.style.animation = 'fadeIn 0.8s ease';
+                }
+            });
+
+document.getElementById('send-btn').addEventListener('click', () => {
+
+    const input = document.getElementById('user-input').value.trim();
+
+    if (!input) return;
+    if (currentFieldIndex >= fields.length) return;
+
+    addBubble(input, 'user');
+
+    userAnswers[fields[currentFieldIndex].name] = input;
+    currentFieldIndex++;
+
+    document.getElementById('user-input').value = '';
+
+    askNextQuestion();
+
+});
+
+            // Enter key for input
+            document.getElementById('user-input').addEventListener('keypress', e => {
+                if (e.key === 'Enter') document.getElementById('send-btn').click();
+            });
+
+// ⭐ Smart Tools Real Actions
+document.querySelectorAll('.tool-card button').forEach((btn, index) => {
+
+    btn.addEventListener('click', async () => {
+
+        // 0 = AutoFill (skip)
+        // 1 = Letter Generator
+        // 2 = Checklist
+
+        if(index === 1){
+
+    showTyping();
+
+
+            try{
+                const res = await fetch(`${API_BASE}/letter`,{
+                    method:"POST",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify(userAnswers)
+                });
+
+                const data = await res.json();
+                hideTyping();
+
+                addBubble("Generated Letter:", "ai");
+addBubble(data.letter, "ai");
+
+            }catch{
+                addBubble("⚠️ Letter generation failed","ai");
+            }
+
+        } else {
+            alert("Feature coming soon");
+        }
+
+    });
+
+});
+        });
+    </script>
+</body>
+</html>
